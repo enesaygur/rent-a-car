@@ -9,5 +9,6 @@ function required(name: string): string {
 export const env = {
   port: Number(process.env.PORT ?? 3000),
   corsOrigin: required("CORS_ORIGIN"),
+  databaseUrl: required("DATABASE_URL"),
   isProduction: process.env.NODE_ENV === "production",
 };

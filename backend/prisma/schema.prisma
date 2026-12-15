@@ -1,0 +1,117 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  Admin
+  Customer
+}
+
+enum FuelType {
+  Gasoline
+  Diesel
+  Electric
+  Hybrid
+}
+
+enum TransmissionType {
+  Manual
+  Automatic
+}
+
+enum CarStatus {
+  Available
+  Maintenance
+  Passive
+}
+
+enum RentalStatus {
+  Pending
+  Active
+  Completed
+  Cancelled
+}
+
+model User {
+  id                   Int       @id @default(autoincrement())
+  uuid                 String    @unique @default(uuid()) @db.Uuid
+  firstName            String    @db.VarChar(50)
+  lastName             String    @db.VarChar(50)
+  email                String    @unique @db.VarChar(100)
+  passwordHash         String    @db.VarChar(255)
+  role                 Role      @default(Customer)
+  phoneNumber          String?   @db.VarChar(20)
+  drivingLicenseNumber String?   @db.VarChar(20)
+  licenseIssueDate     DateTime? @db.Date
+  createdAt            DateTime  @default(now())
+  rentals              Rental[]
+
+  @@map("users")
+}
+
+model Brand {
+  id     Int        @id @default(autoincrement())
+  uuid   String     @unique @default(uuid()) @db.Uuid
+  name   String     @unique @db.VarChar(50)
+  models CarModel[]
+
+  @@map("brands")
+}
+
+model CarModel {
+  id      Int    @id @default(autoincrement())
+  uuid    String @unique @default(uuid()) @db.Uuid
+  brandId Int
+  name    String @db.VarChar(50)
+  brand   Brand  @relation(fields: [brandId], references: [id])
+  cars    Car[]
+
+  @@index([brandId])
+  @@map("models")
+}
+
+model Car {
+  id               Int              @id @default(autoincrement())
+  uuid             String           @unique @default(uuid()) @db.Uuid
+  modelId          Int
+  plate            String           @unique @db.VarChar(15)
+  modelYear        Int
+  dailyPrice       Decimal          @db.Decimal(10, 2)
+  fuelType         FuelType
+  transmissionType TransmissionType
+  status           CarStatus        @default(Available)
+  imageUrl         String?          @db.VarChar(500)
+  rowVersion       Int              @default(0)
+  model            CarModel         @relation(fields: [modelId], references: [id])
+  rentals          Rental[]
+
+  @@index([modelId])
+  @@map("cars")
+}
+
+model Rental {
+  id                 Int          @id @default(autoincrement())
+  uuid               String       @unique @default(uuid()) @db.Uuid
+  carId              Int
+  userId             Int
+  startDate          DateTime     @db.Date
+  endDate            DateTime     @db.Date
+  dailyPriceSnapshot Decimal      @db.Decimal(10, 2)
+  totalDays          Int
+  totalPrice         Decimal      @db.Decimal(10, 2)
+  status             RentalStatus @default(Pending)
+  createdAt          DateTime     @default(now())
+  car                Car          @relation(fields: [carId], references: [id])
+  user               User         @relation(fields: [userId], references: [id])
+
+  @@index([carId, status])
+  @@index([userId])
+  @@map("rentals")
+}
