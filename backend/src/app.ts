@@ -13,9 +13,5 @@ app.use(express.json());
 
 app.use("/api/health", healthRouter);
 
-app.get("/api/boom", () => {
-  throw new Error("Boom!");
-});
-
 app.use(notFoundHandler);
 app.use(errorHandler);
