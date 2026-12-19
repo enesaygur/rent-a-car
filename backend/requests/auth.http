@@ -1,0 +1,44 @@
+@base = http://localhost:3000/api
+
+### 1. Kayıt (başarılı)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "firstName": "Ahmet", "lastName": "Yılmaz", "email": "Ahmet@Mail.com ", "password": "Password123!" }
+
+### 2. Kayıt (role göndermeyi dene)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "firstName": "Eve", "lastName": "Test", "email": "eve@mail.com", "password": "Password123!", "role": "Admin" }
+
+### 3. Kayıt (aynı e-posta)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "firstName": "Ahmet", "lastName": "Yılmaz", "email": "ahmet@mail.com", "password": "Password123!" }
+
+### 4. Kayıt (zayıf şifre)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "firstName": "Ali", "lastName": "Veli", "email": "ali@mail.com", "password": "abc" }
+
+### 5. Giriş (başarılı)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "ahmet@mail.com", "password": "Password123!" }
+
+### 6. Giriş (yanlış şifre)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "ahmet@mail.com", "password": "Yanlis123!" }
+
+### 7. Giriş (olmayan e-posta)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "yok@mail.com", "password": "Password123!" }
+//testleri yap commitle sonra devam
